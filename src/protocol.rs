@@ -662,6 +662,26 @@ mod tests {
         assert_eq!(Version::V21.recognise(&[255, 2, 13, 1]), None);
     }
 
+    /// What a DK-8-KZ with V20 firmware answers to `FF 09 00 00` (reported by a user,
+    /// November 2026). It also contains the V30 pattern: the order of detection decides.
+    const V20_DK8KZ_REPLY: [u8; 20] =
+        [0xFF, 0x01, 0, 0, 0xFF, 0x02, 0x0B, 0x02, 0xFF, 0x0A, 0, 0x32, 0xFF, 0x0D, 0, 0x64, 0xFF, 0x10, 0x01, 0];
+
+    #[test]
+    fn dk8kz_with_v20_firmware_is_recognised_as_v20() {
+        assert_eq!(Version::V10.recognise(&V20_DK8KZ_REPLY), None);
+        let first = Version::DETECTION_ORDER.into_iter().find_map(|v| v.recognise(&V20_DK8KZ_REPLY));
+        assert_eq!(first, Some(Protocol::new(Version::V20, None)));
+
+        let mut parser = Parser::new(Protocol::new(Version::V20, None));
+        // The two frames the original program does not know (FF 0D, FF 10) are skipped.
+        assert_eq!(
+            parser.feed(&V20_DK8KZ_REPLY),
+            [Event::Connected { hw: None }, Event::Version(11), Event::BurnValue(50)]
+        );
+        assert_eq!(parser.protocol().base_size(), 550);
+    }
+
     #[test]
     fn v10_parser_handles_split_input() {
         let mut parser = Parser::new(Protocol::new(Version::V10, None));

@@ -10,6 +10,8 @@ How `neje` talks to the engraver, and where each fact comes from.
 - **measured**: seen on a real DK-8-KZ (V10 firmware, CH340 `1a86:7523`) on 14–15/11/2026,
   with every byte logged and the movements checked with a webcam and a caliper.
 - **guess**: deduced, still to be tried.
+- **reported**: told by a user of this program about their own machine, not checked by this
+  project.
 
 The measurements were made with the Python prototype this program was ported from and with
 scripts sending the same bytes; the Rust program produces the same bytes as the prototype
@@ -40,8 +42,22 @@ The original launcher opens every serial port and tries, in order:
 | `FF 09 00 00` | `FF 02 64` | V21 |
 | `FF 09 00 00` | `FF 02 0B` / `0C` / `0D` | V30, hardware 11 / 12 / 13 |
 
-(decompiled.) A DK-8-KZ answers `F6` with `65 70` after about 20 ms (measured); the meaning
-of `70` is unknown and the original ignores it.
+(decompiled.) A DK-8-KZ with V10 firmware answers `F6` with `65 70` after about 20 ms
+(measured); the meaning of `70` is unknown and the original ignores it.
+
+Not every DK-8-KZ has V10 firmware. One unit (reported, November 2026) ignores `F6` and
+answers `FF 09 00 00` with
+
+```
+FF 01 00 00   FF 02 0B 02   FF 0A 00 32   FF 0D 00 64   FF 10 01 00
+```
+
+and works with protocol V20 (`--protocol v20`). The reply holds both the V20 pattern
+(`FF 01 00 00`) and the V30 one for hardware 11 (`FF 02 0B`): the launcher looks for V20
+first, and so does `--protocol auto`. Read with the V20 table the frames are: connected,
+hardware version 11, burn time 50; `FF 0D` and `FF 10` are not in the original program.
+This matches EzGraver's issue tracker, where the DK-8-KZ sold from mid-2017 use the 4-byte
+commands (external). The same user measures about 0.073 mm per pixel on that unit.
 
 `neje` differs from the launcher on purpose:
 
@@ -156,8 +172,8 @@ for byte (see `tests/parity`).
 
 ## Protocols V20, V21, V30 (later models)
 
-4-byte frames `FF cc pp pp` (decompiled, partly external through EzGraver; never tried on
-hardware by this project).
+4-byte frames `FF cc pp pp` (decompiled, partly external through EzGraver). Never tried on
+hardware by this project; V20 is reported to work on a DK-8-KZ with that firmware.
 
 | Function | Bytes |
 |---|---|

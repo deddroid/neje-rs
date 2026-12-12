@@ -75,8 +75,8 @@ impl ProtocolChoice {
 
     fn label(self) -> String {
         match self {
-            ProtocolChoice::V10 => "V10 (DK-8-KZ)".to_owned(),
-            ProtocolChoice::V20 => "V20".to_owned(),
+            ProtocolChoice::V10 => tr("V10 (older DK-8-KZ)", "V10 (DK-8-KZ più vecchie)").to_owned(),
+            ProtocolChoice::V20 => tr("V20 (newer DK-8-KZ)", "V20 (DK-8-KZ più recenti)").to_owned(),
             ProtocolChoice::V21 => "V21".to_owned(),
             ProtocolChoice::V30 => "V30".to_owned(),
             ProtocolChoice::Auto => tr("Try them all", "Provali tutti").to_owned(),
@@ -1771,7 +1771,9 @@ impl App {
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     ui.label(tr("Font", "Carattere"));
-                    ui.label(RichText::new(font_label(&float.font, fonts)).strong());
+                    // `strong()` alone takes the white of the accent-filled controls: invisible on
+                    // the light theme.
+                    ui.label(RichText::new(font_label(&float.font, fonts)).color(palette(ui).text).strong());
                 });
                 let search = egui::TextEdit::singleline(&mut float.filter)
                     .hint_text(tr("Search fonts", "Cerca un carattere"))

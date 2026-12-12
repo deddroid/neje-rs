@@ -73,15 +73,18 @@ fn over_white(c: u8, a: u8) -> u8 {
 }
 
 /// `ToEqualSmall`: the size after shrinking to fit `max_border` (C# integer divisions).
+///
+/// The short side of a very narrow picture (2000×3, say) would come out as 0, where the
+/// original program and the prototype fail: here it stays one pixel.
 pub fn equal_small_size(w: u32, h: u32, max_border: u32) -> (u32, u32) {
     if w <= max_border && h <= max_border {
         (w, h)
     } else if w > h {
-        (max_border, max_border * h / w)
+        (max_border, (max_border * h / w).max(1))
     } else if w == h {
         (max_border, max_border)
     } else {
-        (max_border * w / h, max_border)
+        ((max_border * w / h).max(1), max_border)
     }
 }
 
@@ -356,6 +359,18 @@ mod tests {
         assert_eq!(equal_small_size(500, 1000, 490), (245, 490));
         assert_eq!(equal_small_size(800, 800, 490), (490, 490));
         assert_eq!(equal_small_size(100, 50, 490), (100, 50));
+    }
+
+    #[test]
+    fn very_narrow_pictures_keep_one_pixel() {
+        assert_eq!(equal_small_size(2000, 3, 490), (490, 1));
+        assert_eq!(equal_small_size(3, 2000, 490), (1, 490));
+        let stripes = RgbImage::from_fn(2000, 3, |x, _| image::Rgb(if x % 7 < 3 { [0; 3] } else { [255; 3] }));
+        for mode in Mode::ALL {
+            assert_eq!(prepare(&stripes, 490, mode).dimensions(), (490, 1));
+        }
+        let tall = RgbImage::from_pixel(2, 5000, image::Rgb([0, 0, 0]));
+        assert_eq!(center_on(&new_base(490), &prepare(&tall, 490, Mode::Bw)).dimensions(), (490, 490));
     }
 
     #[test]
