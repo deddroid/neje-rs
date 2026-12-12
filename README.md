@@ -17,6 +17,7 @@ G-code drawing, send it to the engraver and run the job, from a window or from t
 | Detection, erase, upload, start, progress, end of job | tested against the built-in virtual engraver |
 | Print modes (split in jobs, line art) and time estimates | same cuts and times as the reference tool; the split was checked on a real machine with that tool (estimated 143 s, took 148 s, the parts lined up) |
 | A real DK-8-KZ (V10 firmware) | `detect`, `reset`, `upload`, `start`, `box`, `center` and `engrave` worked on one machine, in line-art mode (three jobs in a row, 133 s against 129 estimated) and in split mode with a cut across a filled shape (441 s against 439 estimated). Not tried there yet: the window, `pause`, `forward`/`backward`/`redo`, `move`, `monitor` (see [docs/PROTOCOL.md](docs/PROTOCOL.md)) |
+| A DK-8-KZ with V20 firmware | reported working by a user with `--protocol v20`; not checked by this project |
 | Windows | built and tested by the CI (no serial port there); never tried with an engraver |
 
 The DK-8-KZ engraves 490 × 490 pixels. The manual says 0.075 mm per pixel (36.75 mm); on the
@@ -134,8 +135,10 @@ neje center | home | move left 5 | box | set-burn 40 | monitor
 
 - `--port /dev/ttyUSB0`: skip the search (and let `pause`/`reset` through even when the
   firmware is too busy to answer);
-- `--protocol v10|v20|v21|v30|auto`: the default is `v10`, the protocol of the DK-8-KZ.
-  `auto` tries them all like the original launcher; avoid it on a V10 machine;
+- `--protocol v10|v20|v21|v30|auto`: the default is `v10`, the protocol of the older
+  DK-8-KZ units. Units with newer firmware do not answer it: use `v20` for those (one user
+  reports a DK-8-KZ working with it). `auto` tries them all like the original launcher;
+  avoid it on a V10 machine;
 - `--lang en|it`: language of the messages (default: from the locale).
 
 ### Print modes

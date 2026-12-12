@@ -70,7 +70,13 @@ fn not_found_details(tried: &[(String, Option<String>)]) -> String {
             None => format!("{port} (no reply)"),
         })
         .collect();
-    format!(". Check the USB cable and the 5 V power supply. Ports tried: {}", ports.join(", "))
+    // Units with newer firmware ignore the V10 handshake altogether.
+    let newer = if tried.iter().any(|(_, error)| error.is_none()) {
+        " A DK-8-KZ with newer firmware does not answer the V10 handshake: try protocol V20 (--protocol v20)."
+    } else {
+        ""
+    };
+    format!(". Check the USB cable and the 5 V power supply. Ports tried: {}.{newer}", ports.join(", "))
 }
 
 /// Where the missing driver of the converter comes from, on the systems that lack it.

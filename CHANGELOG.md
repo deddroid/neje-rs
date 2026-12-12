@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Size row in the window: the width and height in mm of what will be burnt, editable with
+  the proportions kept (by [moskrin](https://github.com/moskrin)).
+- Text in the window is a floating layer over the preview, to drag and resize before
+  placing it, in any installed font; the last font is remembered (by moskrin).
+
 ### Changed
 
 - `neje preview drawing.nc` (and `upload`, `engrave`) treats a G-code file given in place
@@ -14,6 +21,12 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Error messages no longer repeat their cause twice.
+- A very narrow picture (2000×3 pixels, say) no longer crashes the program: its short side
+  stays one pixel.
+- The name of the chosen font is readable on the light theme.
+- When the engraver does not answer the V10 handshake, the error says to try protocol V20:
+  DK-8-KZ units with newer firmware need it. README and protocol notes no longer call V10
+  the protocol of every DK-8-KZ.
 
 ### Verified on hardware
 

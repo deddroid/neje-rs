@@ -18,6 +18,7 @@ terminale.
 | Rilevamento, cancellazione, invio, avvio, avanzamento, fine lavoro | provati con l'incisore virtuale incluso |
 | Modalità di stampa (divisione in lavori, a tratto) e stime dei tempi | stessi tagli e stessi tempi dello strumento di riferimento; la divisione è stata provata su una macchina vera con quello strumento (stimati 143 s, impiegati 148 s, le parti combaciano) |
 | Una DK-8-KZ vera (firmware V10) | `detect`, `reset`, `upload`, `start`, `box`, `center` ed `engrave` hanno funzionato su una macchina, in modalità a tratto (tre lavori di fila, 133 s contro 129 stimati) e in modalità divisa con un taglio dentro una forma piena (441 s contro 439 stimati). Non ancora provati lì: la finestra, `pause`, `forward`/`backward`/`redo`, `move`, `monitor` (vedi [docs/PROTOCOL.md](docs/PROTOCOL.md)) |
+| Una DK-8-KZ con firmware V20 | un utente segnala che funziona con `--protocol v20`; non verificato da questo progetto |
 | Windows | compilato e provato dalla CI (senza porta seriale); mai provato con un incisore |
 
 La DK-8-KZ incide 490 × 490 pixel. Il manuale dice 0,075 mm per pixel (36,75 mm); sulla
@@ -135,8 +136,10 @@ neje center | home | move left 5 | box | set-burn 40 | monitor
 
 - `--port /dev/ttyUSB0`: salta la ricerca (e fa passare `pause`/`reset` anche quando il
   firmware è troppo occupato per rispondere);
-- `--protocol v10|v20|v21|v30|auto`: il predefinito è `v10`, il protocollo della DK-8-KZ.
-  `auto` li prova tutti come il lanciatore originale; evitalo su una macchina V10;
+- `--protocol v10|v20|v21|v30|auto`: il predefinito è `v10`, il protocollo delle DK-8-KZ
+  più vecchie. Quelle con firmware più recente non gli rispondono: per loro usa `v20` (un
+  utente segnala una DK-8-KZ che funziona così). `auto` li prova tutti come il lanciatore
+  originale; evitalo su una macchina V10;
 - `--lang en|it`: lingua dei messaggi (predefinita: quella del sistema).
 
 ### Modalità di stampa
